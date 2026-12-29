@@ -4,7 +4,7 @@ Reef Life is a browser-based 3D aquarium game built with Vite and Three.js.
 
 Build a thriving reef by feeding fish, following generations, and guiding life from a newly hatched fry to a Skyfin that can fly out of the sea. You can either watch over the reef or enter the world as one of the fish.
 
-[!Reef](./reef.png)
+![Reef](./reef.png)
 
 ## Features
 
