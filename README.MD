@@ -1,6 +1,84 @@
 # Reef Life
 
-Reef Life is a browser-based 3D aquarium game built with Vite and Three.js. Feed and care for fish as they grow, reproduce, and evolve.
+Reef Life is a browser-based 3D aquarium game built with Vite and Three.js.
+
+Build a thriving reef by feeding fish, following generations, and guiding life from a newly hatched fry to a Skyfin that can fly out of the sea. You can either watch over the reef or enter the world as one of the fish.
+
+[!Reef](./reef.png)
+
+## Features
+
+- **Choose the conditions:** Play in a calm lagoon, a shark-inhabited wild reef, or lean waters where food is scarce.
+- **Raise fish:** Eggs hatch after a short time, while fed fish gain growth and advance through Egg, Fry, Juvenile, Adult, Elder, Radiant, and Skyfin stages.
+- **Create new generations:** Well-fed adults lay eggs. Each young fish inherits a mix of body colour, fin colour, pattern, size, speed, senses, and fin length from its parent, with small variations.
+- **Manage energy:** Food restores energy and growth. A fish that runs out of energy or reaches the end of its natural lifespan dies.
+- **Meet individual fish:** Inspect a selected fish's stage, growth, energy, age, generation, young, traits, and colours.
+- **Follow the reef leader:** Focus the camera on the fish closest to reaching Skyfin, or select and follow any fish.
+- **Change the pace:** Pause the reef or run it at 1x, 2x, or 4x speed.
+- **Switch day and night:** Turn the reef between day and night lighting.
+- **Face different challenges:** Sharks hunt smaller fish in wild and lean waters, while calm lagoons have no predator.
+- **Finish the story:** Reach the final Skyfin stage and send a fish, or yourself, out of the sea and into the sky.
+
+## Food
+
+| Food | Energy restored | Growth gained | Behaviour |
+| --- | ---: | ---: | --- |
+| Plankton | 14 | 1 | Naturally generated; it drifts down slowly |
+| Flake | 24 | 1.5 | Created by the **Feed** action or `F` |
+| Pearl | 40 | 8 | A powerful but limited action |
+
+In watch mode, feed a selected fish by dropping food near it. With no fish selected, Reef Life aims the action near the centre of the camera view. Plankton is found naturally throughout the reef.
+
+## Controls
+
+### Camera and pointer
+
+- Drag on the reef to look around.
+- Scroll or pinch to zoom in and out.
+- Click or tap a fish to inspect it.
+- Click or tap open water to scatter flakes.
+- Use **Follow** in the fish inspector to keep the camera focused on a fish.
+
+### Watch controls
+
+| Action | Mouse or button | Keyboard |
+| --- | --- | --- |
+| Feed flakes | **Feed** | `F` |
+| Drop a pearl | **Pearl** | `P` |
+| Add a new fry | **Add fish** | `A` |
+| Pause or resume | **Pause** | `Space` |
+| Change speed | `1x`, `2x`, or `4x` | `1`, `2`, or `4` |
+| Toggle follow for the selected fish | **Follow** | `C` |
+| Reset the camera | Camera button | `R` |
+| Change day/night | Dial button | `N` |
+| Open help | **How to play** | `H` |
+| Deselect the current fish | Close inspector | `Esc` |
+
+Pearl, feeding, and adding fish have short cooldowns. The pearl and feed actions cannot create more than the reef's food limits.
+
+### Playing as a fish
+
+Choose **Play as a fish** at the lobby to hatch and control a fry. You can also select a fish in watch mode and press **Play as**.
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Swim forward | `W` or `Up Arrow` | **Swim** |
+| Slow down | `S` or `Down Arrow` | **Slow** |
+| Turn left | `A` or `Left Arrow` | **Left** |
+| Turn right | `D` or `Right Arrow` | **Right** |
+| Rise | `Space` | **Up** |
+| Dive | `C` or `Q` | **Down** |
+| Dash | `Shift` | **Dash** |
+| Lay an egg | `E` | **Lay egg** |
+| Pause or resume direct play | `Esc` | **Just watch** |
+| Change day/night | `N` | — |
+| Open help | `H` | — |
+
+W, A, S, D, arrow keys, Space, C, Q, Shift, and E can all control the fish. On-screen touch pads provide the equivalent swim, steer, depth, and dash controls.
+
+Swimming into food restores energy and growth. You may dash for extra movement, but dashing drains energy. Once an adult or elder has enough energy, `Lay egg (E)` becomes available. The egg adds a new generation and consumes energy from the parent.
+
+At Skyfin, hold up to burst out of the water. The flight goal is to reach the upper sky. If your fish dies, you can continue with one of its young or hatch a fresh fry.
 
 ## Requirements
 
