@@ -4,7 +4,7 @@ import { el, clock, stageGlyph } from './dom.js';
 import { lifeline, howTo } from './lobby.js';
 
 // Keys for watching over the reef. Swimming keys are listed in the how-to text.
-const KEYS = [['F', 'Feed'], ['P', 'Pearl'], ['A', 'Add fish'], ['Space', 'Pause'], ['1 2 4', 'Speed'], ['C', 'Follow fish'], ['R', 'Reset camera'], ['N', 'Day or night'], ['Esc', 'Deselect'], ['H', 'This help']];
+const KEYS = [['F', 'Feed'], ['P', 'Pearl'], ['A', 'Add fish'], ['Space', 'Pause'], ['1 2 4', 'Speed'], ['C', 'Follow fish'], ['R', 'Reset camera'], ['N', 'Day or night'], ['M', 'Sound on or off'], ['Esc', 'Deselect'], ['H', 'This help']];
 
 export function createHelp(root, { onOpen, onClose }) {
   const dialog = el('dialog.help', { 'aria-label': 'How to play' },

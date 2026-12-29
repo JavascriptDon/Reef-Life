@@ -18,6 +18,7 @@ import { createToasts } from './ui/toasts.js';
 import { createHelp, createCelebration, createEnding, createFinale } from './ui/overlays.js';
 import { el } from './ui/dom.js';
 import { createPlay } from './ui/play.js';
+import { createSound } from './sound.js';
 
 const canvas = document.getElementById('reef');
 const ui = document.getElementById('ui');
@@ -265,12 +266,15 @@ function start() {
   }
 
   // ---------- ui ----------
+  const sound = createSound();
   const lobby = createLobby(ui, { onStart: enterGame });
   const hud = createHud(ui, {
     pause: togglePause, speed: setSpeed, tide: () => world.turnTide(), resetCamera, help: () => help.toggle(), lobby: enterLobby,
     feed, pearl, addFish, deselect: () => select(null), follow: () => toggleFollow(), select,
     playAs: () => startPlaying(sim.possess(selectedId)),
+    sound: () => hud.setMuted(sound.toggle()),
   });
+  hud.setMuted(sound.muted);
   const play = createPlay(ui, {
     onEgg: layEgg,
     onStop: stopPlaying,
@@ -397,6 +401,7 @@ function start() {
       else if (key === 'escape') togglePause();
       else if (key === 'n') world.turnTide();
       else if (key === 'h') help.toggle();
+      else if (key === 'm') hud.setMuted(sound.toggle());
       return;
     }
     if (key === ' ') {
@@ -411,6 +416,7 @@ function start() {
     else if (key === 'c') toggleFollow();
     else if (key === 'n') world.turnTide();
     else if (key === 'h') help.toggle();
+    else if (key === 'm') hud.setMuted(sound.toggle());
     else if (key === 'escape') select(null);
   });
 
@@ -421,6 +427,7 @@ function start() {
     switch (event.type) {
       case 'eat':
         fishView.onEat(event.fishId);
+        if (screen === 'game' && event.fishId === (playing ? sim.state.playerId : selectedId)) sound.eat();
         particles.burst(event.food === 'pearl' ? 'pearl' : 'eat', p);
         break;
       case 'hatch': particles.burst('hatch', p, fishView.accentOf(event.fishId)); break;
@@ -449,6 +456,7 @@ function start() {
         break;
       case 'evolve': {
         fishView.onEvolve(event.fishId);
+        if (screen === 'game' && (!playing || event.fishId === sim.state.playerId)) sound.evolve();
         if (playing && event.fishId === sim.state.playerId) toasts.say(`You grew into ${STAGES[event.stage].name}`);
         const accent = fishView.accentOf(event.fishId) ?? gold;
         if (event.stage === RADIANT) {
@@ -473,6 +481,16 @@ function start() {
         break;
     }
     if (screen === 'game') toasts.event(event);
+  }
+
+  /** Warn while the hunting shark is close to your fish, or, when watching, to any fish it could catch. */
+  function warnOfShark() {
+    const s = sim.state.predator;
+    if (!s || s.rest > 0) return;
+    const near = (f) => f && f.stage > 0 && f.stage < 4 && Math.hypot(f.position.x - s.position.x, f.position.y - s.position.y, f.position.z - s.position.z) < 10;
+    if (playing) {
+      if (near(selectedFish())) sound.shark(1.1);
+    } else if (sim.state.fish.some(near)) sound.shark(9);
   }
 
   // ---------- camera per frame ----------
@@ -574,6 +592,7 @@ function start() {
     if (playing) play.readInput(sim.state.input);
     const simDt = running ? dt * (screen === 'game' ? speed : 1) : 0;
     if (simDt > 0) for (const event of sim.update(simDt)) handle(event);
+    if (screen === 'game' && running) warnOfShark();
     if (screen === 'lobby') {
       demoFeed -= dt;
       if (demoFeed <= 0) {

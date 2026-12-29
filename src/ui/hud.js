@@ -44,9 +44,11 @@ export function createHud(root, on) {
   const speeds = [1, 2, 4].map((s) => el('button', { type: 'button', 'aria-label': `Speed ${s} times`, title: `Speed ${s}x (${s})`, onclick: (e) => { if (e.detail > 0) e.currentTarget.blur(); on.speed(s); } }, `${s}x`));
   const tide = button('tool.tide', 'Turn day to night', '<span class="dial"><i></i></span>', on.tide, 'N');
   const dial = tide.querySelector('.dial');
+  const mute = button('tool.mute', 'Turn sound off', ICONS.sound, on.sound, 'M');
   const toolbar = el('nav.toolbar', { 'aria-label': 'Game controls' },
     pause, el('div.speeds', { role: 'group', 'aria-label': 'Game speed' }, speeds),
     tide,
+    mute,
     button('tool', 'Reset camera', ICONS.camera, on.resetCamera, 'R'),
     button('tool', 'How to play', ICONS.help, on.help, 'H'),
     button('tool', 'Back to lobby', ICONS.leave, on.lobby));
@@ -146,6 +148,12 @@ export function createHud(root, on) {
 
   return {
     show() { node.hidden = false; },
+    setMuted(muted) {
+      const label = muted ? 'Turn sound on' : 'Turn sound off';
+      mute.innerHTML = muted ? ICONS.muted : ICONS.sound;
+      mute.setAttribute('aria-label', label);
+      mute.title = `${label} (M)`;
+    },
     setPlaying(playing) { node.classList.toggle('playing', playing); },
     hide() { node.hidden = true; inspect(null); },
     /** Small shake when an action is not ready yet. */

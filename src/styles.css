@@ -389,9 +389,14 @@ kbd {
   .hud.inspecting .goal { display: none; }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 420px) {
   .tool { width: 38px; }
   .speeds button { min-width: 32px; }
+}
+
+@media (max-width: 380px) {
+  .tool { width: 36px; }
+  .speeds button { min-width: 30px; }
   .tally dl div:nth-child(5) { display: none; }
 }
 
