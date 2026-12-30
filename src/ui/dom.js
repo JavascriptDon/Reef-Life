@@ -43,6 +43,8 @@ export const ICONS = {
   help: line('<path d="M8.800 9a3.300 3.300 0 1 1 4.700 3c-1 .5-1.500 1.200-1.500 2.300"/><circle cx="12" cy="18" r=".6" fill="currentColor"/>'),
   sound: line('<path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>'),
   muted: line('<path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4zM16 9.500l5 5M21 9.500l-5 5"/>'),
+  hide: line('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 14l4-4 4 4"/>'),
+  show: line('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10l4 4 4-4"/>'),						   
   close: line('<path d="M6 6l12 12M18 6L6 18"/>'),
 };
 

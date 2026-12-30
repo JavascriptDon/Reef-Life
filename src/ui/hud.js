@@ -45,10 +45,19 @@ export function createHud(root, on) {
   const tide = button('tool.tide', 'Turn day to night', '<span class="dial"><i></i></span>', on.tide, 'N');
   const dial = tide.querySelector('.dial');
   const mute = button('tool.mute', 'Turn sound off', ICONS.sound, on.sound, 'M');
+  // Small screens only: clear the cards away and keep just the toolbar (and the steering pads).
+  const mini = button('tool.mini', 'Hide cards', ICONS.hide, () => {
+    const hidden = root.classList.toggle('minimised');
+    const label = hidden ? 'Show cards' : 'Hide cards';
+    mini.innerHTML = hidden ? ICONS.show : ICONS.hide;
+    mini.setAttribute('aria-label', label);
+    mini.title = label;
+  });
   const toolbar = el('nav.toolbar', { 'aria-label': 'Game controls' },
     pause, el('div.speeds', { role: 'group', 'aria-label': 'Game speed' }, speeds),
     tide,
     mute,
+    mini,
     button('tool', 'Reset camera', ICONS.camera, on.resetCamera, 'R'),
     button('tool', 'How to play', ICONS.help, on.help, 'H'),
     button('tool', 'Back to lobby', ICONS.leave, on.lobby));

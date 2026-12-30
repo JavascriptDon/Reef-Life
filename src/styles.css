@@ -395,8 +395,8 @@ kbd {
 }
 
 @media (max-width: 380px) {
-  .tool { width: 36px; }
-  .speeds button { min-width: 30px; }
+  .tool { width: 32px; }
+  .speeds button { min-width: 28px; }
   .tally dl div:nth-child(5) { display: none; }
 }
 
@@ -455,6 +455,13 @@ kbd {
 }
 @media (pointer: coarse) and (max-height: 520px) and (min-width: 761px) {
   .me { top: max(10px, env(safe-area-inset-top)); left: var(--edge); transform: none; width: 300px; }
+}
+
+/* Small screens can hide every card. */
+.tool.mini { display: none; }
+@media (max-width: 760px), (max-height: 520px) {
+  .tool.mini { display: grid; }
+  #ui.minimised :is(.corner, .inspector, .dock, .toasts, .me) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
