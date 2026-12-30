@@ -17,7 +17,8 @@ Build a thriving reef by feeding fish, following generations, and guiding life f
 - **Change the pace:** Pause the reef or run it at 1x, 2x, or 4x speed.
 - **Switch day and night:** Turn the reef between day and night lighting.
 - **Face different challenges:** Sharks hunt smaller fish in wild and lean waters, while calm lagoons have no predator.
-- **Complete challenges:** Earn 7 reef goals, including raising generations, laying eggs, surviving shark waters, flying, catching sky moths, and visiting islands.
+- **Complete challenges:** Earn 9 reef goals, including raising generations, laying eggs, surviving shark waters, hunting as the shark, flying, catching sky moths, and visiting islands.
+- **Play as the shark:** Take control of the predator in Wild Reef or Lean Waters, chase prey, manage hunger, and hunt for a new challenge.
 - **Explore the sky:** Skyfin fish can leave the water, visit 3 ringed islands, and catch 16 moving sky moths.
 - **Save your reef:** Continue a saved reef between visits, or disable saving from the lobby.
 - **Hear the reef:** Ambient water, eating, evolution, and shark-alert sounds can be toggled on or off.
@@ -32,11 +33,13 @@ The help panel tracks completed challenges and the game HUD shows the next relev
 - Raise a third-generation Elder
 - Lay 3 eggs as a fish
 - Raise a Radiant in shark waters
+- Catch 10 fish in one shark hunt
+- Survive 3 minutes as the shark
 - Fly out of the sea as a fish
 - Catch 10 sky moths
 - Visit all 3 islands
 
-The challenge list is filtered to goals that fit the selected waters and play mode.
+The challenge list is filtered to goals that fit the selected waters and play mode. Hunting challenges become the priority while you control the shark.
 
 ## Food
 
@@ -74,6 +77,8 @@ In watch mode, feed a selected fish by dropping food near it. With no fish selec
 | Open help | **How to play** | `H` |
 | Deselect the current fish | Close inspector | `Esc` |
 
+In Wild Reef or Lean Waters, you can also **Follow shark** or **Play as shark** from the HUD. You can leave shark control with **Just watch**.
+
 Pearl, feeding, and adding fish have short cooldowns. The pearl and feed actions cannot create more than the reef's food limits.
 On small screens or short windows, use **Hide cards** to remove the reef cards and leave just the toolbar and touch controls; choose **Show cards** to restore them.
 
@@ -102,6 +107,16 @@ Swimming into food restores energy and growth. You may dash for extra movement, 
 
 At Skyfin, hold up to burst out of the water. The flight goal is to reach the upper sky. If your fish dies, you can continue with one of its young or hatch a fresh fry.
 While flying, 3 islands provide landing areas and restore energy. Flying through an island registers your visit. Sky moths drift above the water and refill energy and growth when caught. Reaching the flight goal completes the finale; from there you can keep flying or watch the reef.
+
+### Playing as the shark
+
+Choose **Play as the shark** on the lobby when Wild Reef or Lean Waters is selected. You can also switch to the shark from the watch HUD.
+
+The shark uses the same swim, steer, depth, and dash controls as a fish: `W` or **Swim** moves forward, `A` / `D` or **Left** / **Right** turn, `S` or **Slow** reduces speed, `Space` or **Up** rises, `C` / `Q` or **Down** dives, and `Shift` or **Dash** provides a faster burst. `Esc` or **Just watch** ends shark control.
+
+The shark continuously loses hunger, with an extra drain while dashing. Move the jaws close to fry, juveniles, and adults to bite them and refill hunger. Larger prey restores more hunger, but the shark rests briefly after each catch. If hunger reaches zero, the hunt ends; `Just watch` or starting another hunt resets and restarts the shark.
+
+While hunting, the reef supplies small newcomer fish so prey does not run out completely. The shark's **Fish caught** and reef population are shown on its card, and the HUD tracks `Catch 10 fish in one shark hunt` and `Survive 3 minutes as the shark`.
 
 ## Saving and sound
 
