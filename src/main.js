@@ -19,6 +19,7 @@ import { createHelp, createCelebration, createEnding, createFinale } from './ui/
 import { el } from './ui/dom.js';
 import { createPlay } from './ui/play.js';
 import { createSound } from './sound.js';
+import { createSaves } from './save.js';										
 import { createChallenges } from './ui/challenges.js';													  
 
 const canvas = document.getElementById('reef');
@@ -127,7 +128,18 @@ function start() {
     following = false;
   }
 
+  // ---------- saving ----------
+  const saves = createSaves();
+  let saveClock = 0;
+  function saveReef() {
+    if (screen !== 'game') return;
+    if (sim.state.over) saves.clear();
+    else saves.write({ sim: sim.snapshot(), playing, phase: world.phase, celebrated });
+  }
+  window.addEventListener('pagehide', saveReef);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveReef(); });
   function enterLobby() {
+	saveReef();		   
     clearScene();
     screen = 'lobby';
     paused = false;
@@ -139,23 +151,24 @@ function start() {
   }
 
   let modeId = 'calm';
-  function enterGame(id, asFish = false) {
+  function enterGame(id, asFish = false, saved = null) {
     modeId = id;
     clearScene();
     screen = 'game';
     paused = false;
     speed = 1;
-    celebrated = false;
-    sim = createSimulation(id);
-    world.setPhase(0.06);
+    celebrated = saved?.celebrated ?? false;
+    sim = createSimulation(id, saved?.sim);
+    world.setPhase(saved?.phase ?? 0.06);
     lobby.hide();
     hud.show();
     controls.enabled = true;
     controls.minAzimuthAngle = -Infinity;
     glideTo(HOME.position, HOME.target, 2.6);
-    if (asFish) startPlaying(sim.spawnPlayer());
-    else toasts.say('Click the water to feed. Click a fish to meet it.');
+    if (asFish) startPlaying((saved && sim.possess(sim.state.playerId)) || sim.spawnPlayer());
+    else toasts.say(saved ? 'Welcome back to your reef.' : 'Click the water to feed. Click a fish to meet it.');
     refreshHud();
+	saveReef();				  
   }
 
   // ---------- playing as a fish ----------
@@ -269,7 +282,11 @@ function start() {
 
   // ---------- ui ----------
   const sound = createSound();
-  const lobby = createLobby(ui, { onStart: enterGame });
+  const lobby = createLobby(ui, {
+    saves,
+    onStart: enterGame,
+    onContinue: (saved) => enterGame(saved.sim.mode, saved.playing, saved),
+  });
   const hud = createHud(ui, {
     pause: togglePause, speed: setSpeed, tide: () => world.turnTide(), resetCamera, help: () => help.toggle(), lobby: enterLobby,
     feed, pearl, addFish, deselect: () => select(null), follow: () => toggleFollow(), select,
@@ -623,6 +640,11 @@ function start() {
     particles.update(liveDt);
 
     if (screen === 'game') {
+	  saveClock += dt;
+      if (saveClock > 5) {
+        saveClock = 0;
+        saveReef();
+      }										   
       hud.cooldowns(sim.state);
       hudClock += dt;
       if (hudClock > 0.15) {

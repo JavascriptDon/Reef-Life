@@ -1,11 +1,12 @@
 // The game of life itself. Pure state and rules; rendering and UI only read it.
 import { WORLD, STAGES, FOOD, RULES, MODES, PLAY, SKYFIN, FLIGHT_GOAL } from './config.js';
 import { inheritTraits, stageForGrowth } from './evolution.js';
-import { createFish, moveFish, movePlayer } from './fish.js';
+import { createFish, moveFish, movePlayer, reserveIds } from './fish.js';
 
 const rand = (lo, hi) => lo + Math.random() * (hi - lo);
 
-export function createSimulation(modeId = 'calm') {
+/** saved: an earlier snapshot() to carry on from. */
+export function createSimulation(modeId = 'calm', saved = null) {
   const mode = MODES.find((m) => m.id === modeId) ?? MODES[0];
   let nextFoodId = 1;
   let planktonBudget = 0;
@@ -37,8 +38,15 @@ export function createSimulation(modeId = 'calm') {
 
   const randomPlankton = () => addFood('plankton', rand(-26, 26), rand(3, 16), rand(-16, 16));
 
-  for (let i = 0; i < mode.fish; i++) state.fish.push(createFish({ stage: i < 3 ? 2 : 1 }));
-  for (let i = 0; i < 35; i++) randomPlankton();
+  if (saved) {
+    const { nextFoodId: foodId, ...rest } = saved;
+    Object.assign(state, structuredClone(rest), { mode, input: state.input });
+    nextFoodId = foodId;
+    reserveIds(Math.max(...state.fish.map((f) => f.id)));
+  } else {
+    for (let i = 0; i < mode.fish; i++) state.fish.push(createFish({ stage: i < 3 ? 2 : 1 }));
+    for (let i = 0; i < 35; i++) randomPlankton();
+  }
 
   function kill(fish, cause) {
     fish.dead = true;
@@ -212,6 +220,10 @@ export function createSimulation(modeId = 'calm') {
   return {
     state,
     possess,
+    /** Everything needed to carry on later, as plain data. */
+    snapshot() {
+      return { ...state, mode: mode.id, nextFoodId };
+    }, 
     release() {
       state.playerId = null;
     },

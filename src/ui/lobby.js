@@ -1,6 +1,6 @@
 // The first screen: title, choice of waters, and how a life in the reef goes.
 import { MODES, STAGES, FOOD, RULES } from '../game/config.js';
-import { el, stageGlyph } from './dom.js';
+import { el, stageGlyph, clock, setText } from './dom.js';
 
 /** The six life stages with the growth each one needs. Also used in the help dialog. */
 export function lifeline() {
@@ -20,7 +20,7 @@ export function howTo() {
     el('li', {}, el('strong', {}, 'Raise. '), 'Well-fed adults lay eggs. Their young inherit colour, fins, pattern and speed, each a little different.'));
 }
 
-export function createLobby(root, { onStart }) {
+export function createLobby(root, { saves, onStart, onContinue }) {
   let chosen = MODES[0].id;
   const options = MODES.map((m) => {
     const input = el('input', { type: 'radio', name: 'waters', value: m.id, checked: m.id === chosen });
@@ -30,15 +30,50 @@ export function createLobby(root, { onStart }) {
       el('span.water-text', {}, el('strong', {}, m.name), el('span', {}, m.blurb)),
       el('span.water-count', {}, `${m.fish} fish`));
   });
-  const form = el('form.waters', {},
+  const resume = el('button.go', { type: 'button', onclick: () => { const saved = saves.read(); if (saved) onContinue(saved); } }, 'Continue your reef');
+  const about = el('p.saved-note', {}, '');
+  const saved = el('div.saved', {}, resume, about);
+  const play = el('button.go', { type: 'submit' }, 'Play as a fish');
+  const watch = el('button.quiet.watch', { type: 'button' }, 'Watch over the reef');
+  const keep = el('input', { type: 'checkbox', checked: saves.enabled });
+  keep.addEventListener('change', () => saves.setEnabled(keep.checked));
+  const form = el('form.waters', {}, saved,
     el('fieldset', {}, el('legend', {}, 'Choose your waters'), options),
-    el('button.go', { type: 'submit' }, 'Play as a fish'),
-    el('button.quiet.watch', { type: 'button', onclick: () => onStart(chosen, false) }, 'Watch over the reef'));
+    play, watch,
+    el('label.keep', {}, keep, el('span', {}, 'Save my reef between visits')));
+
+  // A new reef replaces the saved one, so that takes a second tap.
+  let armed = null;
+  const disarm = () => {
+    armed = null;
+    setText(play, saves.read() ? 'Play in a new reef' : 'Play as a fish');
+    setText(watch, saves.read() ? 'Watch a new reef' : 'Watch over the reef');
+  };
+  const startNew = (button, asFish) => {
+    if (saves.enabled && saves.read() && armed !== button) {
+      disarm();
+      armed = button;
+      setText(button, 'Tap again to replace saved reef');
+      return;
+    }
+    onStart(chosen, asFish);
+  };
+  watch.addEventListener('click', () => startNew(watch, false));
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    onStart(chosen, true);
+    startNew(play, true);
   });
 
+  function refresh() {
+    const data = saves.read();
+    saved.hidden = !data;
+    if (data) {
+      const mode = MODES.find((m) => m.id === data.sim.mode) ?? MODES[0];
+      setText(about, `${mode.name}, ${data.sim.fish.length} fish, ${clock(data.sim.time)} played`);
+    }
+    disarm();
+  }
+  refresh();
   const node = el('main.lobby', {},
     el('div.lobby-top', {},
       el('header.masthead', {},
@@ -50,6 +85,7 @@ export function createLobby(root, { onStart }) {
 
   return {
     show() {
+	  refresh();		
       node.hidden = false;
       node.scrollTop = 0;
     },

@@ -7,6 +7,10 @@ const NAMES = ['Pip', 'Coral', 'Nori', 'Bubbles', 'Kelp', 'Mango', 'Indigo', 'Pe
 
 const rand = (lo, hi) => lo + Math.random() * (hi - lo);
 
+/** After loading a saved reef, new fish must not reuse its ids. */
+export function reserveIds(highest) {
+  nextId = Math.max(nextId, highest + 1);
+}																   
 export function createFish({ stage = 1, traits = randomTraits(), position, generation = 1 } = {}) {
   const id = nextId++;
   return {
