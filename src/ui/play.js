@@ -1,7 +1,7 @@
 // Swimming as a fish: your status, on-screen controls, and what happens when your fish dies.
-import { STAGES, RULES, SKYFIN, WORLD } from '../game/config.js';
+import { STAGES, RULES, SKYFIN, WORLD, SHARK } from '../game/config.js';
 import { stageProgress } from '../game/evolution.js';
-import { el, setText, stageGlyph } from './dom.js';
+import { el, setText, stageGlyph, clock } from './dom.js';
 
 const HELD = { KeyW: 'forward', ArrowUp: 'forward', KeyS: 'slow', ArrowDown: 'slow', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'up', KeyC: 'down', KeyQ: 'down', ShiftLeft: 'dash', ShiftRight: 'dash' };
 
@@ -33,10 +33,11 @@ export function createPlay(root, { onEgg, onStop, onContinue, onNew }) {
   const energy = meter('Energy', '.meter-energy');
   const egg = el('button.follow', { type: 'button', onclick: (e) => { e.currentTarget.blur(); onEgg(); } }, 'Lay egg (E)');
   const stop = el('button.quiet', { type: 'button', onclick: (e) => { e.currentTarget.blur(); onStop(); } }, 'Just watch');
+  const tally = el('p.shark-tally', { hidden: true });													  
   const card = el('section.me', { 'aria-label': 'Your fish' },
     el('header', {}, portrait, el('div', {}, title, hint)),
-    growth.node, energy.node,
-	el('p.challenge-line'),					   
+    growth.node, energy.node, tally,
+    el('p.challenge-line'),				   
     el('footer', {}, egg, stop));
   const pads = el('div.pads', {},
     el('div.pad-group.steer', {}, hold('forward', 'Swim'), hold('left', 'Left'), hold('slow', 'Slow'), hold('right', 'Right')),
@@ -62,6 +63,14 @@ export function createPlay(root, { onEgg, onStop, onContinue, onNew }) {
   window.addEventListener('blur', releaseAll);
 
   let shownStage = -1;
+  /** The same card and controls serve a fish or the shark. */
+  const dress = (shark) => {
+    card.classList.toggle('as-shark', shark);
+    card.setAttribute('aria-label', shark ? 'Your shark' : 'Your fish');
+    for (const n of [portrait, growth.node, egg]) n.hidden = shark;
+    setText(energy.node.querySelector('span'), shark ? 'Hunger' : 'Energy');
+    tally.hidden = !shark;
+  };
   return {
     releaseAll,
     /** Returns true if this key steers the fish. */
@@ -79,7 +88,8 @@ export function createPlay(root, { onEgg, onStop, onContinue, onNew }) {
       input.lift = has('up') - has('down');
       input.dash = on.has('dash');
     },
-    show() {
+    show(shark = false) {
+      dress(shark);
       node.hidden = false;
       shownStage = -1;
     },
@@ -89,6 +99,15 @@ export function createPlay(root, { onEgg, onStop, onContinue, onNew }) {
       releaseAll();
     },
     get fallen() { return !fallen.hidden; },
+    updateShark(predator, fed, caught, left) {
+      setText(title, 'You are the shark');
+      const low = fed < SHARK.lowEnergy;
+      setText(hint, predator.rest > 0 ? `Digesting, ${Math.ceil(predator.rest)}s` : low ? 'Starving: catch a fish now' : 'Bite fry, juveniles and adults');
+      setText(energy.value, `${Math.ceil(fed)} of ${SHARK.maxEnergy} fed`);
+      energy.fill.style.transform = `scaleX(${(fed / SHARK.maxEnergy).toFixed(3)})`;
+      energy.node.classList.toggle('low', low);
+      setText(tally, `Fish caught: ${caught}. Fish in the reef: ${left}`);
+    },
     update(fish, canLay, sky) {
       const isEgg = fish.stage === 0;
       const next = STAGES[fish.stage + 1];
@@ -112,6 +131,16 @@ export function createPlay(root, { onEgg, onStop, onContinue, onNew }) {
       setText(fallenText, heir ? `${name} is gone, but the family swims on.` : `${name} is gone and left no young. A new fry can take your place.`);
       setText(heirButton, heir ? `Swim on as ${heir.name}` : 'Hatch as a new fry');
       fresh.hidden = !heir;
+      fallen.hidden = false;
+      heirButton.focus();
+    },
+    showStarved(caught, seconds) {
+      releaseAll();
+      heirId = null;
+      setText(fallenTitle, 'The shark starved');
+      setText(fallenText, `You caught ${caught} fish and lasted ${clock(seconds)}.`);
+      setText(heirButton, 'Hunt again');
+      fresh.hidden = true;
       fallen.hidden = false;
       heirButton.focus();
     },

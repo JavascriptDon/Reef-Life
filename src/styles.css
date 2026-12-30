@@ -188,7 +188,9 @@ kbd {
 .leader:disabled { cursor: default; color: var(--mist); }
 .bar { display: block; height: 7px; border-radius: 4px; overflow: hidden; background: rgb(185 216 228 / 0.2); }
 .bar i { display: block; height: 100%; border-radius: 4px; background: var(--sun); transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease); }
-.shark-note { margin-top: 7px; font-size: 13px; color: var(--mist); }
+.shark-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; }
+.shark-row[hidden] { display: none; }
+.shark-note { flex: 1 0 100%; font-size: 13px; color: var(--mist); }
 .shark-note.hunting { color: #ffa495; font-weight: 600; }
 
 .toolbar { top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); display: flex; gap: 2px; padding: 5px; border-radius: 27px; background: var(--panel); }
@@ -246,6 +248,7 @@ kbd {
 .follow { min-height: 44px; padding: 0 20px; border-radius: 22px; background: var(--shell); color: var(--ink-deep); font-weight: 700; }
 .follow:hover { background: var(--sun); }
 .follow[aria-pressed='true'] { background: rgb(185 216 228 / 0.2); color: var(--shell); }
+.shark-follow { flex: none; min-height: 36px; padding: 0 14px; font-size: 13px; }																				 
 
 /* ---------- news ---------- */
 
@@ -311,6 +314,8 @@ kbd {
 .me footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
 .me .follow:disabled { opacity: 0.4; cursor: default; }
 .me .quiet { min-height: 44px; }
+.me.as-shark header { grid-template-columns: 1fr; }
+.shark-tally { grid-column: 1 / -1; margin-top: 8px; font-size: 13.5px; }												   
 .key-hint { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: var(--panel); font-size: 13px; white-space: nowrap; }
 .pads { display: none; }
 .pad { width: 64px; height: 52px; border-radius: 18px; background: var(--panel); font-weight: 700; font-size: 13px; pointer-events: auto; touch-action: none; -webkit-touch-callout: none; }
@@ -376,7 +381,7 @@ kbd {
   .tally dd { font-size: 13px; }
   .goal { padding: 6px 14px 8px; border-radius: 8px 20px 20px 20px; }
   .pips { display: none; }
-  .shark-note { margin-top: 2px; }
+  .shark-row { margin-top: 2px; }
 
   .dock { gap: 8px; }
   .orb { width: 60px; height: 60px; }

@@ -17,7 +17,26 @@ Build a thriving reef by feeding fish, following generations, and guiding life f
 - **Change the pace:** Pause the reef or run it at 1x, 2x, or 4x speed.
 - **Switch day and night:** Turn the reef between day and night lighting.
 - **Face different challenges:** Sharks hunt smaller fish in wild and lean waters, while calm lagoons have no predator.
+- **Complete challenges:** Earn 7 reef goals, including raising generations, laying eggs, surviving shark waters, flying, catching sky moths, and visiting islands.
+- **Explore the sky:** Skyfin fish can leave the water, visit 3 ringed islands, and catch 16 moving sky moths.
+- **Save your reef:** Continue a saved reef between visits, or disable saving from the lobby.
+- **Hear the reef:** Ambient water, eating, evolution, and shark-alert sounds can be toggled on or off.
+- **Use compact cards:** Hide all game cards on small screens to keep the view and controls clear.
 - **Finish the story:** Reach the final Skyfin stage and send a fish, or yourself, out of the sea and into the sky.
+
+## Challenges
+
+The help panel tracks completed challenges and the game HUD shows the next relevant goal. Challenge progress is saved in the browser:
+
+- Welcome 20 young
+- Raise a third-generation Elder
+- Lay 3 eggs as a fish
+- Raise a Radiant in shark waters
+- Fly out of the sea as a fish
+- Catch 10 sky moths
+- Visit all 3 islands
+
+The challenge list is filtered to goals that fit the selected waters and play mode.
 
 ## Food
 
@@ -51,10 +70,12 @@ In watch mode, feed a selected fish by dropping food near it. With no fish selec
 | Toggle follow for the selected fish | **Follow** | `C` |
 | Reset the camera | Camera button | `R` |
 | Change day/night | Dial button | `N` |
+| Toggle sound | Speaker button | `M` |
 | Open help | **How to play** | `H` |
 | Deselect the current fish | Close inspector | `Esc` |
 
 Pearl, feeding, and adding fish have short cooldowns. The pearl and feed actions cannot create more than the reef's food limits.
+On small screens or short windows, use **Hide cards** to remove the reef cards and leave just the toolbar and touch controls; choose **Show cards** to restore them.
 
 ### Playing as a fish
 
@@ -72,6 +93,7 @@ Choose **Play as a fish** at the lobby to hatch and control a fry. You can also 
 | Lay an egg | `E` | **Lay egg** |
 | Pause or resume direct play | `Esc` | **Just watch** |
 | Change day/night | `N` | — |
+| Toggle sound | `M` | — |
 | Open help | `H` | — |
 
 W, A, S, D, arrow keys, Space, C, Q, Shift, and E can all control the fish. On-screen touch pads provide the equivalent swim, steer, depth, and dash controls.
@@ -79,6 +101,13 @@ W, A, S, D, arrow keys, Space, C, Q, Shift, and E can all control the fish. On-s
 Swimming into food restores energy and growth. You may dash for extra movement, but dashing drains energy. Once an adult or elder has enough energy, `Lay egg (E)` becomes available. The egg adds a new generation and consumes energy from the parent.
 
 At Skyfin, hold up to burst out of the water. The flight goal is to reach the upper sky. If your fish dies, you can continue with one of its young or hatch a fresh fry.
+While flying, 3 islands provide landing areas and restore energy. Flying through an island registers your visit. Sky moths drift above the water and refill energy and growth when caught. Reaching the flight goal completes the finale; from there you can keep flying or watch the reef.
+
+## Saving and sound
+
+Reef Life stores one reef and its completion history in the browser's local storage. A saved reef appears on the lobby as **Continue your reef**. Starting a new reef replaces the save after a confirmation tap, and the **Save my reef between visits** option disables future saves. Challenge completion is stored separately.
+
+Sound is synthesized with Web Audio and starts after your first browser interaction. It includes a quiet ambient water loop plus eating, evolution, and shark alerts. Use `M` or the speaker button to mute or restore it; the setting is remembered between visits.
 
 ## Requirements
 
@@ -89,7 +118,6 @@ At Skyfin, hold up to burst out of the water. The flight goal is to reach the up
 From the repository root, open PowerShell and run:
 
 ```powershell
-cd artifacts\reef-life
 npm.cmd install
 npm.cmd run dev
 ```
@@ -106,7 +134,7 @@ npm.cmd run preview
 ## Project Structure
 
 ```text
-reef-life/
+Reef-Life/
 ├── index.html             # App page and entry point
 ├── .gitignore             # Local dependencies, build output, and env files
 ├── package.json           # npm scripts and dependencies
@@ -114,11 +142,11 @@ reef-life/
 ├── vite.config.ts         # Local development and preview settings
 ├── public/                # Static files served as-is
 └── src/
-    ├── main.js            # Three.js scene and app startup
+    ├── main.js            # Three.js scene, app startup, and save lifecycle
+    ├── save.js            # Browser reef-save persistence
+    ├── sound.js           # Web Audio ambient and event sounds
     ├── styles.css         # App styles
     ├── game/              # Simulation, fish, and evolution rules
     ├── render/            # 3D world, fish, items, and particles
     └── ui/                # Lobby, HUD, overlays, and interactions
 ```
-
-The app runs independently from the repository's shared `lib/` packages.

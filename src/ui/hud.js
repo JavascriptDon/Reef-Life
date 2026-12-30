@@ -25,7 +25,10 @@ export function createHud(root, on) {
   const births = stat('Births');
   const deaths = stat('Deaths');
   const elapsed = stat('Time');
-  const sharkNote = el('p.shark-note', { hidden: true });
+  const sharkNote = el('p.shark-note');
+  const sharkFollow = el('button.follow.shark-follow', { type: 'button', onclick: (e) => { if (e.detail > 0) e.currentTarget.blur(); on.followShark(); } }, 'Follow shark');
+  const sharkPlay = el('button.follow.shark-follow', { type: 'button', onclick: (e) => { e.currentTarget.blur(); on.playShark(); } }, 'Play as shark');
+  const shark = el('div.shark-row', { hidden: true }, sharkNote, sharkFollow, sharkPlay);					 
   const tally = el('section.tally', { 'aria-label': 'Reef status' },
     el('div.pop-wrap', {}, population, el('span', {}, 'fish')),
     el('dl', {}, generation.node, best.node, births.node, deaths.node, elapsed.node));
@@ -37,7 +40,7 @@ export function createHud(root, on) {
   let leaderId = null;
   const leader = el('button.leader', { type: 'button', title: 'Look at the fish closest to Skyfin', onclick: (e) => { if (e.detail > 0) e.currentTarget.blur(); if (leaderId != null) on.select(leaderId); } },
     leaderText, el('span.bar', {}, leaderBar));
-  const goal = el('section.goal', { 'aria-label': 'Goal: raise a Skyfin that can fly' }, el('ol.pips', {}, pips), leader, sharkNote, el('p.challenge-line'));
+  const goal = el('section.goal', { 'aria-label': 'Goal: raise a Skyfin that can fly' }, el('ol.pips', {}, pips), leader, shark, el('p.challenge-line'));
 
   // ---------- toolbar ----------
   const pause = button('tool', 'Pause', ICONS.pause, on.pause, 'Space');
@@ -184,7 +187,7 @@ export function createHud(root, on) {
       }
       actions.addFish.node.classList.toggle('full', state.fish.length >= RULES.maxFish);
     },
-    update(state, { paused, speed, phase, selected, following }) {
+    update(state, { paused, speed, phase, selected, following, followingShark }) {
       setText(population, state.fish.length);
       setText(generation.value, state.stats.maxGeneration);
       setText(best.value, STAGES[state.stats.bestStage].name);
@@ -203,11 +206,13 @@ export function createHud(root, on) {
         leaderBar.style.transform = `scaleX(${Math.min(1, top.growth / need).toFixed(3)})`;
       } else setText(leaderText, 'Waiting for an egg to hatch');
 
-      sharkNote.hidden = !state.predator;
+      shark.hidden = !state.predator;
       if (state.predator) {
         const hunting = state.predator.rest === 0;
         setText(sharkNote, hunting ? 'The shark is hunting' : 'The shark is resting');
         sharkNote.classList.toggle('hunting', hunting);
+		setText(sharkFollow, followingShark ? 'Stop following' : 'Follow shark');
+        sharkFollow.setAttribute('aria-pressed', followingShark);																		 														 
       }
 
       if (pause.dataset.on !== String(paused)) {

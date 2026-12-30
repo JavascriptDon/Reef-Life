@@ -54,6 +54,24 @@ export const PLAY = {
   magnet: 2.8, // food this close drifts into your mouth
 };
 
+// When you swim as the shark. Speeds are metres per second.
+export const SHARK = {
+  drift: 1.2,
+  cruise: 5,
+  dash: 8,
+  turnRate: 2,
+  climb: 3,
+  mouth: 2.8, // from the middle of the body to the jaws
+  bite: 1.9,
+  digest: 4, // seconds before the next catch
+  maxEnergy: 100,
+  drain: 1.8, // energy per second, only while you are the shark
+  dashDrain: 1.5, // extra while dashing
+  meal: [0, 20, 30, 45], // energy from a fish, by its stage
+  lowEnergy: 30,
+  fewPrey: 6, // while you hunt, newcomers drift in when there are fewer than this
+  newcomerEvery: 5, // seconds
+};
 // Lobby choices.
 export const MODES = [
   { id: 'calm', name: 'Calm Lagoon', blurb: 'Plenty of plankton, no predator.', fish: 10, planktonRate: 2.2, predator: false },

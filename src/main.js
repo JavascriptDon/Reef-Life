@@ -95,9 +95,11 @@ function start() {
   let speed = 1;
   let selectedId = null;
   let following = false;
+  let followingShark = false;						 
   let celebrated = false;
   let demoFeed = 4;
-  let playing = false; // swimming as a fish
+  let playing = false; // swimming as a fish or as the shark
+  const asShark = () => playing && sim.state.sharkPlayer;						 
 
   /** The lobby runs a real reef, stocked with every life stage so the title screen shows where this goes. */
   function stockLobby() {
@@ -129,6 +131,7 @@ function start() {
     playing = false;
     selectedId = null;
     following = false;
+	followingShark = false;					   
   }
 
   // ---------- saving ----------
@@ -154,7 +157,8 @@ function start() {
   }
 
   let modeId = 'calm';
-  function enterGame(id, asFish = false, saved = null) {
+/** as: false to watch, true to swim as a fish, 'shark' to be the shark. */
+  function enterGame(id, as = false, saved = null) {
     modeId = id;
     clearScene();
     screen = 'game';
@@ -168,40 +172,59 @@ function start() {
     controls.enabled = true;
     controls.minAzimuthAngle = -Infinity;
     glideTo(HOME.position, HOME.target, 2.6);
-    if (asFish) startPlaying((saved && sim.possess(sim.state.playerId)) || sim.spawnPlayer());
+    if (as === 'shark' || (as && sim.state.sharkPlayer)) startShark();
+    else if (as) startPlaying((saved && sim.possess(sim.state.playerId)) || sim.spawnPlayer());
     else toasts.say(saved ? 'Welcome back to your reef.' : 'Click the water to feed. Click a fish to meet it.');
     refreshHud();
 	saveReef();				  
   }
 
   // ---------- playing as a fish ----------
-  function startPlaying(fish) {
-    if (!fish) return;
+  function takeControls() {	  
     playing = true;
     paused = false;
     speed = 1;
     glide = null;
     following = false;
-    selectedId = fish.id;
+    followingShark = false;
     controls.enabled = false;
     hud.setPlaying(true);
     play.releaseAll();
     play.hideFallen();
-    play.show();
-    play.update(fish, sim.canLayEgg(), sim.state.sky);
+    play.show(sim.state.sharkPlayer);						  
     canvas.style.cursor = 'default';
+  }
+  function startPlaying(fish) {
+    if (!fish) return;
+    selectedId = fish.id;
+    takeControls();
+    play.update(fish, sim.canLayEgg(), sim.state.sky);
     toasts.say(`You are ${fish.name}. Swim into food to grow.`);
     refreshHud();
   }
-  function stopPlaying() {
+  function startShark() {
+    if (!sim.possessShark()) return;
+    selectedId = null;
+    takeControls();
+    toasts.say('You are the shark. Swim into small fish to catch them.');
+    refreshHud();
+  }						 
+ function stopPlaying() {
+    const shark = asShark();
     const fish = selectedFish();
-    sim.release();
+    if (shark) sim.releaseShark();
+    else sim.release();
     playing = false;
     paused = false;
     play.hide();
     hud.setPlaying(false);
     controls.enabled = true;
-    if (fish) {
+    if (shark) {
+      const p = sim.state.predator.position;
+      controls.target.set(p.x, p.y, p.z);
+      followingShark = true;
+      approach = 1.2;
+    } else if (fish) {
       controls.target.set(fish.position.x, fish.position.y, fish.position.z);
       following = true;
       approach = 1.2;
@@ -220,10 +243,28 @@ function start() {
   function select(id) {
     if (playing) return;
     selectedId = id;
+	followingShark = false;					   
     if (id == null) following = false;
     refreshHud();
   }
+ 
+ /** The shark is not a fish you can inspect, so following it closes the fish card. */
+  function toggleSharkFollow() {
+    if (playing || !sim.state.predator) return;
+    followingShark = !followingShark;
+    if (followingShark) {
+      selectedId = null;
+      following = false;
+      glide = null;
+      approach = 1.8;
+    }
+    refreshHud();
+  }																					   
   function toggleFollow(force) {
+	if (followingShark) {
+      toggleSharkFollow();
+      return;
+    }
     if (!selectedFish()) return;
     following = force ?? !following;
     if (following) {
@@ -279,6 +320,7 @@ function start() {
   function resetCamera() {
     if (playing) return;
     following = false;
+	followingShark = false;													
     glideTo(HOME.position, HOME.target, 1.5);
     refreshHud();
   }
@@ -292,7 +334,7 @@ function start() {
   });
   const hud = createHud(ui, {
     pause: togglePause, speed: setSpeed, tide: () => world.turnTide(), resetCamera, help: () => help.toggle(), lobby: enterLobby,
-    feed, pearl, addFish, deselect: () => select(null), follow: () => toggleFollow(), select,
+    feed, pearl, addFish, deselect: () => select(null), follow: () => toggleFollow(), followShark: toggleSharkFollow, playShark: startShark, select,
     playAs: () => startPlaying(sim.possess(selectedId)),
     sound: () => hud.setMuted(sound.toggle()),
   });
@@ -301,7 +343,7 @@ function start() {
     onEgg: layEgg,
     onStop: stopPlaying,
     onContinue: (id) => startPlaying(sim.possess(id)),
-    onNew: () => startPlaying(sim.spawnPlayer()),
+	onNew: () => (asShark() ? startShark() : startPlaying(sim.spawnPlayer())),
   });
   const toasts = createToasts(ui);
   const celebration = createCelebration(ui, {
@@ -310,8 +352,8 @@ function start() {
       toggleFollow(true);
     },
   });
-  const ending = createEnding(ui, { onRestart: () => enterGame(modeId, playing), onLobby: enterLobby });
-  const finale = createFinale(ui, { onContinue: () => play.releaseAll(), onRestart: () => enterGame(modeId, playing) });
+  const ending = createEnding(ui, { onRestart: () => enterGame(modeId, asShark() ? 'shark' : playing), onLobby: enterLobby });
+  const finale = createFinale(ui, { onContinue: () => play.releaseAll(), onRestart: () => enterGame(modeId, asShark() ? 'shark' : playing) });
   let pausedBeforeHelp = false;
   const help = createHelp(ui, {
     onOpen() {
@@ -325,14 +367,15 @@ function start() {
     },
   });
 
- const challenges = createChallenges(ui, { onDone: () => sound.evolve() });																		
-  function refreshHud() {
+  const challenges = createChallenges(ui, { onDone: () => sound.evolve() });																		
+ function refreshHud() {
     if (screen !== 'game') return;
-	challenges.update(sim.state, playing);									  
+    challenges.update(sim.state, playing && !asShark());
     if (playing) {
       const me = selectedFish();
-      if (me) play.update(me, sim.canLayEgg(), sim.state.sky);
-      hud.update(sim.state, { paused, speed, phase: world.phase, selected: null, following: false });
+      if (asShark()) play.updateShark(sim.state.predator, sim.state.sharkEnergy, sim.state.sharkCatches, sim.state.fish.length);
+      else if (me) play.update(me, sim.canLayEgg(), sim.state.sky);
+      hud.update(sim.state, { paused, speed, phase: world.phase, selected: null, following: false, followingShark: false });
       return;
     }
     const selected = selectedFish();
@@ -340,7 +383,7 @@ function start() {
       selectedId = null;
       following = false;
     }
-    hud.update(sim.state, { paused, speed, phase: world.phase, selected, following });
+    hud.update(sim.state, { paused, speed, phase: world.phase, selected, following, followingShark });
   }
 
   // ---------- pointer ----------
@@ -364,6 +407,20 @@ function start() {
     return best;
   }
 
+  /** The shark is long, so test its middle, head and tail. Matches the drawn size in render/items.js. */
+  function pickShark(clientX, clientY, slack) {
+    const s = sim.state.predator;
+    if (!s) return false;
+    const length = Math.hypot(s.velocity.x, s.velocity.z) || 1;
+    return [-2.4, 0, 2.4].some((along) => {
+      v1.set(s.position.x + (s.velocity.x / length) * along, s.position.y, s.position.z + (s.velocity.z / length) * along);
+      const depth = v1.distanceTo(camera.position);
+      v1.project(camera);
+      if (v1.z > 1) return false;
+      const px = Math.hypot((v1.x * 0.5 + 0.5) * window.innerWidth - clientX, (-v1.y * 0.5 + 0.5) * window.innerHeight - clientY);
+      return px < Math.max(slack, (1.3 * uniforms.uPx.value) / ratio / depth);
+    });
+  }  
   /** Where a click lands in the water: the upright plane through the camera's focus, or sand/surface if nearer. */
   function waterPoint(clientX, clientY) {
     v1.set((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1, 0.5).unproject(camera);
@@ -389,7 +446,7 @@ function start() {
   });
   canvas.addEventListener('pointermove', (e) => {
     if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > (e.pointerType === 'mouse' ? 5 : 11)) press = null;
-    if (e.pointerType === 'mouse' && e.buttons === 0 && screen === 'game' && !playing) canvas.style.cursor = pickFish(e.clientX, e.clientY, 14) ? 'pointer' : 'crosshair';
+    if (e.pointerType === 'mouse' && e.buttons === 0 && screen === 'game' && !playing) canvas.style.cursor = pickFish(e.clientX, e.clientY, 14) || pickShark(e.clientX, e.clientY, 14) ? 'pointer' : 'crosshair';
   });
   const release = (e) => {
     down.delete(e.pointerId);
@@ -401,6 +458,10 @@ function start() {
       select(fish.id);
       return;
     }
+	if (pickShark(e.clientX, e.clientY, e.pointerType === 'mouse' ? 14 : 24)) {
+      if (!followingShark) toggleSharkFollow();
+      return;
+    }																		   
     const p = waterPoint(e.clientX, e.clientY);
     feedAt(p.x, p.z);
   };
@@ -460,7 +521,10 @@ function start() {
         particles.burst('evolve', p, gold);
         sound.evolve();
         break;			  
-      case 'attack': particles.burst('attack', p); break;
+	  case 'attack':
+        particles.burst('attack', p);
+        if (screen === 'game' && asShark()) sound.eat();
+        break;												   
       case 'splash':
         particles.splash(p.x, p.z);
         particles.burst('hatch', { x: p.x, y: WORLD.ceiling, z: p.z });
@@ -500,6 +564,9 @@ function start() {
         }
         break;
       }
+      case 'starve':
+        if (screen === 'game') play.showStarved(sim.state.sharkCatches, sim.state.sharkTime);
+        break;
       case 'extinct':
         if (screen === 'game') {
           play.hideFallen();
@@ -514,7 +581,7 @@ function start() {
   /** Warn while the hunting shark is close to your fish, or, when watching, to any fish it could catch. */
   function warnOfShark() {
     const s = sim.state.predator;
-    if (!s || s.rest > 0) return;
+    if (!s || s.rest > 0 || asShark()) return;
     const near = (f) => f && f.stage > 0 && f.stage < 4 && Math.hypot(f.position.x - s.position.x, f.position.y - s.position.y, f.position.z - s.position.z) < 10;
     if (playing) {
       if (near(selectedFish())) sound.shark(1.1);
@@ -522,6 +589,18 @@ function start() {
   }
 
   // ---------- camera per frame ----------
+  /** Keep a moving subject in the middle, easing in to a viewing distance at first. */
+  function track(position, distance, dt) {
+    v1.set(position.x, position.y, position.z).sub(controls.target).multiplyScalar(damp(4.5, dt));
+    controls.target.add(v1);
+    camera.position.add(v1);
+    if (approach > 0) {
+      approach -= dt;
+      v2.copy(camera.position).sub(controls.target);
+      v2.setLength(lerp(v2.length(), distance, damp(2.6, dt)));
+      camera.position.copy(controls.target).add(v2);
+    }
+  }							
   function moveCamera(dt, time) {
     if (screen === 'lobby') {
       const t = calmMotion.matches ? 0 : time * 0.05;
@@ -542,20 +621,11 @@ function start() {
       camera.position.lerpVectors(glide.fromP, glide.position, k);
       controls.target.lerpVectors(glide.fromT, glide.target, k);
       if (glide.t >= 1) glide = null;
+	  } else if (followingShark && sim.state.predator) {
+      track(sim.state.predator.position, 14, dt);
     } else if (following) {
       const f = selectedFish();
-      if (f) {
-        v1.set(f.position.x, f.position.y, f.position.z).sub(controls.target).multiplyScalar(damp(4.5, dt));
-        controls.target.add(v1);
-        camera.position.add(v1);
-        if (approach > 0) {
-          approach -= dt;
-          v2.copy(camera.position).sub(controls.target);
-          const want = 5.5 + fishScale(f.stage, f.traits) * 1.6;
-          v2.setLength(lerp(v2.length(), want, damp(2.6, dt)));
-          camera.position.copy(controls.target).add(v2);
-        }
-      }
+	  if (f) track(f.position, 5.5 + fishScale(f.stage, f.traits) * 1.6, dt);
     }
     controls.update();
     keepCameraSide(following ? selectedFish() : null);
@@ -570,17 +640,19 @@ function start() {
       : clamp(camera.position.y, low, WORLD.ceiling - 0.9);
   }
 
-  /** Camera behind and a little above your fish. */
+  /** Camera behind and a little above your fish, or the shark. */
   function chase(dt) {
-    const f = selectedFish();
+    const shark = asShark();
+    const f = shark ? sim.state.predator : selectedFish();
     if (!f) return;
     const h = sim.state.heading;
-    const back = 2.6 + fishScale(f.stage, f.traits) * 1.7;
+    const back = shark ? 11 : 2.6 + fishScale(f.stage, f.traits) * 1.7;
+    const ahead = shark ? 5 : 2.5;
     const k = damp(5, dt);
     v1.set(f.position.x - Math.sin(h) * back, f.position.y + back * 0.3, f.position.z - Math.cos(h) * back);
     camera.position.lerp(v1, k);
     keepCameraSide(f);
-    v2.set(f.position.x + Math.sin(h) * 2.5, f.position.y - 0.7, f.position.z + Math.cos(h) * 2.5);
+    v2.set(f.position.x + Math.sin(h) * ahead, f.position.y - 0.7, f.position.z + Math.cos(h) * ahead);
     controls.target.lerp(v2, damp(9, dt));
     camera.lookAt(controls.target);
   }

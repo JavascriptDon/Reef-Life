@@ -11,7 +11,10 @@ const ORDER = ['notice', 'milestone', 'shark', 'death', 'evolve', 'birth', 'hatc
 const WORDING = {
   notice: (list) => list.at(-1).text,
   milestone: (list) => `${list.at(-1).name} is your first ${STAGES[list.at(-1).stage].name}`,
-  shark: (list) => (list.length > 1 ? `The shark took ${list.length} fish` : `The shark took ${list[0].name}`),
+  shark: (list) => {
+    const who = list[0].byPlayer ? 'You caught' : 'The shark took';
+    return list.length > 1 ? `${who} ${list.length} fish` : `${who} ${list[0].name}`;
+  },
   death: (list) => {
     if (list.length > 1) {
       const hungry = list.filter((e) => e.cause === 'hunger').length;

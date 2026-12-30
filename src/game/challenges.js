@@ -29,6 +29,16 @@ export const CHALLENGES = [
     progress: (s) => (s.mode.predator ? 'not yet' : 'play Wild Reef or Lean Waters'),
   },
   {
+    id: 'hunter', name: 'Catch 10 fish in one shark hunt', huntOnly: true,
+    done: (s) => s.sharkCatches >= 10,
+    progress: (s) => (s.mode.predator ? count(s.sharkCatches, 10) : 'play Wild Reef or Lean Waters'),
+  },
+  {
+    id: 'survivor', name: 'Survive 3 minutes as the shark', huntOnly: true,
+    done: (s) => s.sharkTime >= 180,
+    progress: (s) => (s.mode.predator ? `${count(Math.floor(s.sharkTime), 180)} seconds` : 'play Wild Reef or Lean Waters'),
+  },
+  {
     id: 'sky', name: 'Fly out of the sea as a fish', swimOnly: true,
     done: (s) => s.playerFlew,
     progress: () => 'become a Skyfin, then hold Up or Space',
@@ -47,5 +57,7 @@ export const CHALLENGES = [
 
 /** The first unfinished challenge that can be completed in this reef, the way you are playing it. */
 export function nextChallenge(finished, state, playing) {
-  return CHALLENGES.find((c) => !finished.has(c.id) && (!c.swimOnly || playing) && (!c.sharkOnly || state.mode.predator)) ?? null;
+  const open = CHALLENGES.filter((c) => !finished.has(c.id) && (!c.swimOnly || playing) && (!c.sharkOnly || state.mode.predator) && (!c.huntOnly || state.sharkPlayer));
+  // While you are the shark, hunting goals come first.
+  return open.find((c) => c.huntOnly) ?? open[0] ?? null;
 }
