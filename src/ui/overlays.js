@@ -76,7 +76,7 @@ export function createFinale(root, { onContinue, onRestart }) {
     show(state, name, player) {
       title.textContent = player ? 'You left the sea' : `${name} left the sea`;
       lead.textContent = player
-        ? `From a tiny fry to the open sky. ${name} is the first of your reef to fly.`
+        ? `From a tiny fry to the open sky. Now catch sky moths and fly to the ringed islands.`
         : 'A fish from your reef has grown wings and taken to the air. Life found a way up.';
       stay.textContent = player ? 'Keep flying' : 'Keep watching';
       const s = state.stats;

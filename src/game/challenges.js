@@ -33,6 +33,16 @@ export const CHALLENGES = [
     done: (s) => s.playerFlew,
     progress: () => 'become a Skyfin, then hold Up or Space',
   },
+  {
+    id: 'moths', name: 'Catch 10 sky moths', swimOnly: true,
+    done: (s) => s.sky.caught >= 10,
+    progress: (s) => count(s.sky.caught, 10),
+  },
+  {
+    id: 'isles', name: 'Visit all 3 islands', swimOnly: true,
+    done: (s) => s.sky.visited.every(Boolean),
+    progress: (s) => count(s.sky.visited.filter(Boolean).length, 3),
+  },
 ];
 
 /** The first unfinished challenge that can be completed in this reef, the way you are playing it. */

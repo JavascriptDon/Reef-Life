@@ -1,6 +1,7 @@
 // The game of life itself. Pure state and rules; rendering and UI only read it.
 import { WORLD, STAGES, FOOD, RULES, MODES, PLAY, SKYFIN, FLIGHT_GOAL } from './config.js';
 import { inheritTraits, stageForGrowth } from './evolution.js';
+import { createSky, driftSky, flySky } from './sky.js';													   
 import { createFish, moveFish, movePlayer, reserveIds } from './fish.js';
 
 const rand = (lo, hi) => lo + Math.random() * (hi - lo);
@@ -18,6 +19,7 @@ export function createSimulation(modeId = 'calm', saved = null) {
     fish: [],
     foods: [],
     predator: mode.predator ? { position: { x: -26, y: 9, z: 0 }, velocity: { x: 3, y: 0, z: 0 }, target: { x: 20, y: 8, z: 5 }, rest: 10 } : null,
+	sky: createSky(), // islands visited and moths, for your flying fish																	
     cooldowns: { feed: 0, pearl: 0, addFish: 0 },
     stats: { births: 0, deaths: 0, evolutions: 0, bestStage: 2, maxGeneration: 1, playerEggs: 0 },
     over: false,
@@ -134,6 +136,7 @@ export function createSimulation(modeId = 'calm', saved = null) {
     state.foods = state.foods.filter((f) => f.age < FOOD[f.type].life);
 
     updatePredator(dt);
+	driftSky(state.sky, dt);						
 
     const newborns = [];
     for (const fish of state.fish) {
@@ -170,6 +173,7 @@ export function createSimulation(modeId = 'calm', saved = null) {
       } else moveFish(fish, dt, state.foods, state.fish, state.predator);
 
       if (fish.stage === SKYFIN) {
+		if (player) flySky(state.sky, fish, heightBefore, emit);														
         const y = fish.position.y;
         if ((heightBefore <= WORLD.ceiling) !== (y <= WORLD.ceiling)) emit('splash', { position: { ...fish.position } });
         if (player && !state.playerFlew && y >= FLIGHT_GOAL) {

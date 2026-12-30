@@ -89,7 +89,7 @@ export function createPlay(root, { onEgg, onStop, onContinue, onNew }) {
       releaseAll();
     },
     get fallen() { return !fallen.hidden; },
-    update(fish, canLay) {
+    update(fish, canLay, sky) {
       const isEgg = fish.stage === 0;
       const next = STAGES[fish.stage + 1];
       if (shownStage !== fish.stage) {
@@ -97,7 +97,7 @@ export function createPlay(root, { onEgg, onStop, onContinue, onNew }) {
         portrait.innerHTML = stageGlyph(fish.stage);
       }
       setText(title, `You are ${fish.name}`);
-      setText(hint, isEgg ? 'Waiting to hatch' : fish.stage === SKYFIN && fish.energy >= 30 ? (fish.position.y > WORLD.ceiling ? 'Flying! Hold Space to climb higher' : 'Hold Space to burst out of the sea') : canLay ? 'You are ready to lay an egg' : fish.energy < 30 ? 'Hungry: swim into food' : next ? `${STAGES[fish.stage].name}, eat to become ${next.name}` : `${STAGES[fish.stage].name}, fully grown`);
+      setText(hint, isEgg ? 'Waiting to hatch' : fish.stage === SKYFIN && fish.energy >= 30 ? (fish.position.y > WORLD.ceiling ? `Islands ${sky.visited.filter(Boolean).length} of ${sky.visited.length}, moths caught ${sky.caught}` : 'Hold Space to burst out of the sea') : canLay ? 'You are ready to lay an egg' : fish.energy < 30 ? 'Hungry: swim into food' : next ? `${STAGES[fish.stage].name}, eat to become ${next.name}` : `${STAGES[fish.stage].name}, fully grown`);
       setText(growth.value, next ? `${fish.growth.toFixed(1)} of ${next.threshold}` : fish.growth.toFixed(1));
       growth.fill.style.transform = `scaleX(${stageProgress(fish).toFixed(3)})`;
       setText(energy.value, `${Math.max(0, Math.round(fish.energy))} of ${RULES.maxEnergy}`);

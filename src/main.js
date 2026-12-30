@@ -11,6 +11,8 @@ import { uniforms, clamp, lerp, damp } from './render/shared.js';
 import { createWorld, seabedHeight } from './render/world.js';
 import { createFishView, fishScale } from './render/fishView.js';
 import { createItems } from './render/items.js';
+import { createSkyView } from './render/sky.js';
+import { islandHeight } from './game/sky.js';											
 import { createParticles } from './render/particles.js';
 import { createLobby } from './ui/lobby.js';
 import { createHud } from './ui/hud.js';
@@ -19,8 +21,8 @@ import { createHelp, createCelebration, createEnding, createFinale } from './ui/
 import { el } from './ui/dom.js';
 import { createPlay } from './ui/play.js';
 import { createSound } from './sound.js';
-import { createSaves } from './save.js';										
-import { createChallenges } from './ui/challenges.js';													  
+import { createSaves } from './save.js';
+import { createChallenges } from './ui/challenges.js';												  
 
 const canvas = document.getElementById('reef');
 const ui = document.getElementById('ui');
@@ -45,6 +47,7 @@ function start() {
   const particles = createParticles(scene, { vents: world.vents, detail: compact ? 0.6 : 1 });
   const fishView = createFishView(scene);
   const items = createItems(scene, particles);
+  const skyView = createSkyView(scene);									   
 
   let ratio = Math.min(window.devicePixelRatio || 1, compact ? 1.75 : 1.5);
   function resize() {
@@ -185,7 +188,7 @@ function start() {
     play.releaseAll();
     play.hideFallen();
     play.show();
-    play.update(fish, sim.canLayEgg());
+    play.update(fish, sim.canLayEgg(), sim.state.sky);
     canvas.style.cursor = 'default';
     toasts.say(`You are ${fish.name}. Swim into food to grow.`);
     refreshHud();
@@ -328,7 +331,7 @@ function start() {
 	challenges.update(sim.state, playing);									  
     if (playing) {
       const me = selectedFish();
-      if (me) play.update(me, sim.canLayEgg());
+      if (me) play.update(me, sim.canLayEgg(), sim.state.sky);
       hud.update(sim.state, { paused, speed, phase: world.phase, selected: null, following: false });
       return;
     }
@@ -453,6 +456,10 @@ function start() {
         break;
       case 'hatch': particles.burst('hatch', p, fishView.accentOf(event.fishId)); break;
       case 'birth': particles.burst('birth', p); break;
+	  case 'isle':
+        particles.burst('evolve', p, gold);
+        sound.evolve();
+        break;			  
       case 'attack': particles.burst('attack', p); break;
       case 'splash':
         particles.splash(p.x, p.z);
@@ -559,7 +566,7 @@ function start() {
   function keepCameraSide(f) {
     const low = seabedHeight(camera.position.x, camera.position.z) + 1.1;
     camera.position.y = f && f.position.y > WORLD.ceiling
-      ? Math.max(camera.position.y, WORLD.ceiling + 1)
+      ? Math.max(camera.position.y, WORLD.ceiling + 1 + islandHeight(camera.position.x, camera.position.z))
       : clamp(camera.position.y, low, WORLD.ceiling - 0.9);
   }
 
@@ -628,6 +635,7 @@ function start() {
     const liveDt = paused ? 0 : dt;
     fishView.update(sim.state.fish, liveDt, simDt, camera, screen === 'game' && !playing ? selectedId : null);
     items.update(sim.state, liveDt, simDt);
+	skyView.update(sim.state.sky);				 
     trailClock += liveDt;
     if (trailClock > 0.05) {
       trailClock = 0;
