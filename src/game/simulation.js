@@ -18,7 +18,7 @@ export function createSimulation(modeId = 'calm') {
     foods: [],
     predator: mode.predator ? { position: { x: -26, y: 9, z: 0 }, velocity: { x: 3, y: 0, z: 0 }, target: { x: 20, y: 8, z: 5 }, rest: 10 } : null,
     cooldowns: { feed: 0, pearl: 0, addFish: 0 },
-    stats: { births: 0, deaths: 0, evolutions: 0, bestStage: 2, maxGeneration: 1 },
+    stats: { births: 0, deaths: 0, evolutions: 0, bestStage: 2, maxGeneration: 1, playerEggs: 0 },
     over: false,
     ascended: false, // has anyone left the sea yet
     playerFlew: false, // the finale of playing as a fish
@@ -231,6 +231,7 @@ export function createSimulation(modeId = 'calm') {
       const newborns = [];
       breed(state.fish.find((f) => f.id === state.playerId), newborns);
       state.fish.push(...newborns);
+	  state.stats.playerEggs++;					   
       return true;
     },
     /** Advance by dt seconds (already scaled by game speed). Returns the events since the last call. */

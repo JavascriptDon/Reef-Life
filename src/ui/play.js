@@ -36,6 +36,7 @@ export function createPlay(root, { onEgg, onStop, onContinue, onNew }) {
   const card = el('section.me', { 'aria-label': 'Your fish' },
     el('header', {}, portrait, el('div', {}, title, hint)),
     growth.node, energy.node,
+	el('p.challenge-line'),					   
     el('footer', {}, egg, stop));
   const pads = el('div.pads', {},
     el('div.pad-group.steer', {}, hold('forward', 'Swim'), hold('left', 'Left'), hold('slow', 'Slow'), hold('right', 'Right')),

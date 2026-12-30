@@ -1,0 +1,41 @@
+// Goals to work towards. Pure rules: each one reads the simulation state.
+import { RADIANT } from './config.js';
+
+const ELDER = 4;
+const count = (value, goal) => `${Math.min(value, goal)} of ${goal}`;
+
+export const CHALLENGES = [
+  {
+    id: 'nursery', name: 'Welcome 20 young',
+    done: (s) => s.stats.births >= 20,
+    progress: (s) => count(s.stats.births, 20),
+  },
+  {
+    id: 'elder3', name: 'Raise a third-generation Elder',
+    done: (s) => s.fish.some((f) => f.stage >= ELDER && f.generation >= 3),
+    progress: (s) => {
+      const best = Math.max(0, ...s.fish.filter((f) => f.stage >= ELDER).map((f) => f.generation));
+      return best ? `best Elder is generation ${best}` : `no Elder yet, generation ${s.stats.maxGeneration} born`;
+    },
+  },
+  {
+    id: 'eggs', name: 'Lay 3 eggs as a fish', swimOnly: true,
+    done: (s) => s.stats.playerEggs >= 3,
+    progress: (s) => count(s.stats.playerEggs, 3),
+  },
+  {
+    id: 'shark', name: 'Raise a Radiant in shark waters', sharkOnly: true,
+    done: (s) => s.mode.predator && s.fish.some((f) => f.stage >= RADIANT),
+    progress: (s) => (s.mode.predator ? 'not yet' : 'play Wild Reef or Lean Waters'),
+  },
+  {
+    id: 'sky', name: 'Fly out of the sea as a fish', swimOnly: true,
+    done: (s) => s.playerFlew,
+    progress: () => 'become a Skyfin, then hold Up or Space',
+  },
+];
+
+/** The first unfinished challenge that can be completed in this reef, the way you are playing it. */
+export function nextChallenge(finished, state, playing) {
+  return CHALLENGES.find((c) => !finished.has(c.id) && (!c.swimOnly || playing) && (!c.sharkOnly || state.mode.predator)) ?? null;
+}

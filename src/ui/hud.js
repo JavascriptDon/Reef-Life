@@ -37,7 +37,7 @@ export function createHud(root, on) {
   let leaderId = null;
   const leader = el('button.leader', { type: 'button', title: 'Look at the fish closest to Skyfin', onclick: (e) => { if (e.detail > 0) e.currentTarget.blur(); if (leaderId != null) on.select(leaderId); } },
     leaderText, el('span.bar', {}, leaderBar));
-  const goal = el('section.goal', { 'aria-label': 'Goal: raise a Skyfin that can fly' }, el('ol.pips', {}, pips), leader, sharkNote);
+  const goal = el('section.goal', { 'aria-label': 'Goal: raise a Skyfin that can fly' }, el('ol.pips', {}, pips), leader, sharkNote, el('p.challenge-line'));
 
   // ---------- toolbar ----------
   const pause = button('tool', 'Pause', ICONS.pause, on.pause, 'Space');

@@ -19,6 +19,7 @@ import { createHelp, createCelebration, createEnding, createFinale } from './ui/
 import { el } from './ui/dom.js';
 import { createPlay } from './ui/play.js';
 import { createSound } from './sound.js';
+import { createChallenges } from './ui/challenges.js';													  
 
 const canvas = document.getElementById('reef');
 const ui = document.getElementById('ui');
@@ -118,6 +119,7 @@ function start() {
     celebration.hide();
     ending.hide();
     finale.hide();
+	challenges.hide();				  
     play.hide();
     hud.setPlaying(false);
     playing = false;
@@ -303,8 +305,10 @@ function start() {
     },
   });
 
+ const challenges = createChallenges(ui, { onDone: () => sound.evolve() });																		
   function refreshHud() {
     if (screen !== 'game') return;
+	challenges.update(sim.state, playing);									  
     if (playing) {
       const me = selectedFish();
       if (me) play.update(me, sim.canLayEgg());
